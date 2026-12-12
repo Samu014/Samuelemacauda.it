@@ -112,7 +112,13 @@
   });
 
   /* ---------- Comparsa degli elementi ---------- */
-  const reveal = (el) => el.classList.add('is-in');
+  const reveal = (el) => {
+    el.classList.add('is-in');
+    if (el.hasAttribute('data-split')) {
+      // a lettere arrivate il riquadro che le nascondeva non ritaglia più (corsivo, puntini, accenti)
+      setTimeout(() => el.classList.add('is-done'), reduce ? 0 : 1500 + el.querySelectorAll('.split-char').length * 28);
+    }
+  };
   const startReveals = () => {
     const targets = $$('[data-reveal], .reveal-img, .rule, [data-split]');
     if (!('IntersectionObserver' in window) || reduce) { targets.forEach(reveal); return; }
@@ -361,17 +367,68 @@
     const p = v.play(); if (p) p.catch(() => {});
   });
 
+  /* ---------- Immagini che si alternano (data-rotate = millisecondi) ---------- */
+  const rotators = $$('[data-rotate]');
+  rotators.forEach((r) => {
+    const imgs = $$(':scope > img', r);
+    if (imgs.length < 2) return;
+    let k = 0, t = null;
+    const ms = parseInt(r.dataset.rotate, 10) || 2000;
+    const step = () => { imgs[k].classList.remove('is-on'); k = (k + 1) % imgs.length; imgs[k].classList.add('is-on'); };
+    r._rot = { start: () => { if (!t && !reduce) t = setInterval(step, ms); }, stop: () => { clearInterval(t); t = null; } };
+  });
+  const autoRot = rotators.filter((r) => r._rot && !r.hasAttribute('data-manual'));
+  if ('IntersectionObserver' in window) {
+    const rio = new IntersectionObserver((ents) => ents.forEach((en) => en.target._rot[en.isIntersecting ? 'start' : 'stop']()), { threshold: 0.2 });
+    autoRot.forEach((r) => rio.observe(r));
+  } else autoRot.forEach((r) => r._rot.start());
+
+  /* ---------- Riquadro della home che sfoglia i lavori ---------- */
+  const fb = $('.flipbook');
+  if (fb) {
+    const pages = $$('.flip-page', fb);
+    const bars = $$('.flip-bars i', fb);
+    const ms = parseInt(fb.dataset.flip, 10) || 2800;
+    fb.style.setProperty('--flip', ms + 'ms');
+    let i = 0, timer = null, visible = true, hover = false;
+    const paint = () => {
+      pages.forEach((p, k) => { p.classList.toggle('is-on', k === i); p.classList.toggle('is-next', k === (i + 1) % pages.length); });
+      bars.forEach((b) => b.classList.remove('on'));
+      void fb.offsetWidth; // fa ripartire la barra
+      bars.forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('on', k === i); });
+    };
+    const schedule = () => { clearTimeout(timer); timer = (visible && !hover && !reduce) ? setTimeout(next, ms) : null; };
+    function next() {
+      const cur = pages[i];
+      i = (i + 1) % pages.length;
+      const nx = pages[i];
+      cur.classList.add('is-turning');
+      nx.classList.add('is-arrived');
+      setTimeout(() => { cur.classList.remove('is-turning'); nx.classList.remove('is-arrived'); }, 1050);
+      paint();
+      schedule();
+    }
+    paint();
+    fb.addEventListener('mouseenter', () => { hover = true; fb.classList.add('is-paused'); clearTimeout(timer); });
+    fb.addEventListener('mouseleave', () => { hover = false; fb.classList.remove('is-paused'); paint(); schedule(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((en) => { visible = en[0].isIntersecting; schedule(); }).observe(fb);
+    else schedule();
+  }
+
   /* ---------- Servizi: immagine che segue il mouse ---------- */
   const preview = $('.hover-preview');
   if (preview && fine) {
     const list = $('.services-list');
-    const imgs = $$('img', preview);
+    const groups = $$('.hp-group', preview);
     let px = 0, py = 0, tx = 0, ty = 0, on = false;
     list.addEventListener('mousemove', (e) => { tx = e.clientX; ty = e.clientY; });
     $$('.service-row', list).forEach((row, i) => {
-      row.addEventListener('mouseenter', () => { imgs.forEach((im, j) => im.classList.toggle('is-on', i === j)); preview.classList.add('is-on'); on = true; });
+      row.addEventListener('mouseenter', () => {
+        groups.forEach((g, j) => { g.classList.toggle('is-shown', i === j); if (g._rot) g._rot[i === j ? 'start' : 'stop'](); });
+        preview.classList.add('is-on'); on = true;
+      });
     });
-    list.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; });
+    list.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; groups.forEach((g) => g._rot && g._rot.stop()); });
     const loop = () => {
       px += (tx - px) * 0.14; py += (ty - py) * 0.14;
       if (on || preview.classList.contains('is-on')) preview.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${clamp((tx - px) * 0.06, -10, 10).toFixed(2)}deg)`;

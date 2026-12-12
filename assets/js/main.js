@@ -211,7 +211,7 @@
     cv.setAttribute('aria-hidden', 'true');
     body.appendChild(cv);
     const ctx = cv.getContext('2d');
-    const ACC = '255,75,31', FG = '242,239,233';
+    const ACC = '214,219,226', FG = '242,239,233';
     const GRID = 10;
     let W = 0, H = 0;
     const resize = () => {

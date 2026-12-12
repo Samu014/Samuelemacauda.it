@@ -361,6 +361,7 @@ main { display: block; }
 .scroll-cue i::after { content: ""; position: absolute; left: 0; top: -100%; width: 1px; height: 100%; background: var(--fg); animation: cue 2s var(--ease-in-out) infinite; }
 @keyframes cue { to { top: 100%; } }
 
+@media (max-height: 860px) { .scroll-cue { display: none; } }
 @media (max-width: 900px) {
   .hero { min-height: auto; padding-top: calc(var(--header-h) + 48px); }
   .hero__grid { grid-template-columns: 1fr; }
@@ -670,6 +671,75 @@ main { display: block; }
 .rotator > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s var(--ease), transform 4s linear; }
 .js .reveal-img .rotator > img { transition: opacity 0.9s var(--ease), transform 4s linear; }
 .rotator > img.is-on { opacity: 1; transform: scale(1.04); }
+
+
+/* ==========================================================================
+   Tema ARGENTO CROMATO (12/12/2026): al posto dell'arancio.
+   Bottoni "gonfi" con riflesso, titoli argento in leggero rilievo (senza righe scure).
+   ========================================================================== */
+:root {
+  --accent: #d6dbe1;
+  --accent-ink: #0b0c0e;
+  --chrome-btn: linear-gradient(180deg, #ffffff 0%, #eef1f4 22%, #c9cfd6 50%, #9aa2ac 66%, #6c747f 76%, #aeb5be 88%, #f1f3f5 100%);
+  --silver-text: linear-gradient(180deg, #ffffff 0%, #f4f6f8 30%, #d3d9df 56%, #adb5bf 72%, #e3e7eb 90%, #ffffff 100%);
+  --silver-accent: linear-gradient(180deg, #ffffff 0%, #e6eaee 28%, #a7b0bb 58%, #929ba6 68%, #d4d9df 88%, #ffffff 100%);
+  --sphere: radial-gradient(circle at 34% 26%, #ffffff 0%, #f1f3f6 12%, #cdd3da 38%, #949da8 62%, #6f7782 74%, #b7bec7 90%, #eceff2 100%);
+  --sheen: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 255, 255, 0) 62%);
+}
+
+/* bottoni e controlli attivi: cromo gonfio con un filo di spessore */
+.btn--accent, .filter[aria-pressed="true"], .chip input:checked + span, .copy-btn.is-done, .service-row:hover .service-row__arrow {
+  background: var(--chrome-btn); color: var(--accent-ink); border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 #9ba2ab, 0 2px 0 #6f7680, 0 3px 0 #4f555d, 0 12px 26px -10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.btn--accent::before { display: none; }
+.btn--accent::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--sheen); transform: translateX(-28%); transition: transform 0.9s var(--ease);
+}
+.btn--accent:hover, .btn--accent:focus-visible { color: var(--accent-ink); border-color: #fff; transform: translateY(-2px); }
+.btn--accent:hover::after, .btn--accent:focus-visible::after { transform: translateX(48%); }
+.btn--accent:active { transform: translateY(1px); }
+.filter[aria-pressed="true"] { color: var(--accent-ink); }
+
+/* pulsante rotondo: sfera argento */
+.big-round { position: relative; isolation: isolate; overflow: hidden; background: var(--sphere); color: var(--accent-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 -10px 22px rgba(0, 0, 0, 0.22), 0 26px 44px -18px rgba(0, 0, 0, 0.9); }
+.big-round::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--sheen); transform: translateX(-45%); transition: transform 1s var(--ease); }
+.big-round:hover { background: var(--sphere); }
+.big-round:hover::after { transform: translateX(45%); }
+
+/* titoli grandi: argento con un leggero rilievo, senza righe scure */
+.display .split-char, .display:not([data-split]) {
+  background-image: var(--silver-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* la lettera ha margini interni: il colore copre anche corsivo, accenti e code (Q) che escono dalla riga */
+.display .split-char { padding: 0.22em 0.1em; margin: -0.22em -0.1em; }
+.display .split-line.accent .split-char, .display .accent .split-char, .display.accent { background-image: var(--silver-accent); }
+.display { filter: drop-shadow(0 0.012em 0 #8a919b) drop-shadow(0 0.012em 0 #4d535b) drop-shadow(0 0.05em 0.08em rgba(0, 0, 0, 0.45)); }
+/* titoli dei servizi: argento riga per riga (vanno a capo su telefono) */
+.service-row__title {
+  background-image: var(--silver-text); background-size: 100% 0.95em; background-repeat: repeat-y;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0.012em 0 #8a919b) drop-shadow(0 0.012em 0 #4d535b);
+}
+.service-row:hover .service-row__title { color: transparent; background-image: var(--silver-accent); }
+.notfound__num { background: var(--silver-accent); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0.01em 0 #8a919b) drop-shadow(0 0.01em 0 #4d535b); }
+
+/* piccoli accenti */
+.eyebrow::before { background: radial-gradient(circle at 35% 30%, #ffffff, #aeb6c0 75%); }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 226, 232, 0.5); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 226, 232, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 226, 232, 0); }
+}
+.hero__glow { background: radial-gradient(closest-side, rgba(190, 202, 218, 0.14), rgba(190, 202, 218, 0) 70%); }
+.contact-art { box-shadow: 0 40px 100px -40px rgba(200, 210, 225, 0.22); }
+.tool:hover { border-color: rgba(220, 226, 232, 0.55); }
+.page-curtain { background: linear-gradient(160deg, #f4f6f8 0%, #c3c9d1 40%, #6d747e 100%); }
+.loader__bar { background: var(--chrome-btn); }
+.hscroll__progress i { background: #e3e7eb; }
 
 /* ---------- Movimento ridotto ---------- */
 @media (prefers-reduced-motion: reduce) {
